@@ -48,6 +48,15 @@ export async function runEvaluation() {
   return data;
 }
 
+export async function sendSavingsTargetEmail() {
+  const data = await postJson('/api/automation/savings-target-email', { send: true });
+  if (!Array.isArray(data?.clients) || !data.clients.length ||
+      typeof data.amount !== 'string' || !/^\d+(?:\.\d{1,2})?$/.test(data.amount)) {
+    throw new Error('The API returned an incomplete email result. Check your inbox before retrying.');
+  }
+  return data;
+}
+
 export async function askDocuments(question, retrieveOnly = false) {
   const data = await postJson(retrieveOnly ? '/api/documents/retrieve' : '/api/documents/ask', { question });
   if (!Array.isArray(data?.passages) || (!retrieveOnly && !['answered', 'not_covered', 'error'].includes(data.status))) {

@@ -63,7 +63,7 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 | 7 | Tools and function calling | Completed | Verified and reviewed the single read-only PostgreSQL function, approved fictional dataset, result limit, and React indicator. |
 | 8 | AI interaction and model capabilities | Explored | Sent a synthetic question and reviewed the returned text in the React page. |
 | 9 | Prompt engineering and instructions | Not started | |
-| 10 | Automation and workflows | Not started | |
+| 10 | Automation and workflows | Explored | Manual and scheduled email delivery confirmed. The one-minute runner reflected a saved database edit on a later run. |
 | 11 | Knowledge management, context and RAG | In progress | Temporary approved detour: keyword-based RAG and semantic retrieval completed and reviewed. Vector databases are next. |
 | 12 | Documents and multimodal AI | Not started | |
 | 13 | AI assistants and customisation | Not started | |
@@ -79,6 +79,10 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 - **Model evaluation — In progress (22 November 2026).** Added a separate page to check the expected tool use and answer for three preset questions. The expected winner comes from a PostgreSQL snapshot, so editing a target can change the result on the next run. This experiment uses the existing tool flow and gives later model or instruction changes a baseline to compare.
 
 - **Plain-text RAG - Completed (26 November 2026).** The user reviewed live Sunday and after-hours questions; both retrieved opening hours and main contact and generated correctly cited answers. The initial Saturday failure demonstrated a keyword matching limitation; weekend synonym normalization resolved the retrieval gap. Full backend integration verification remains environment-blocked.
+
+- **Manually triggered email - Completed (29 November 2026).** A live click on the Email automation page read the current fictional `Test` records and displayed Demo Client C with the largest target of AUD $42,000. Gmail accepted the message and the matching email arrived in the configured Outlook mailbox. The same operation can be used in a future scheduling experiment.
+
+- **Scheduled email - Completed (29 November 2026).** The user confirmed that the one-minute Python runner sent emails and that a later message reflected a saved change to a fictional savings target. Each run reads the latest saved targets. The local demo makes up to five attempts.
 
 ### Approved RAG learning sequence (temporary detour)
 

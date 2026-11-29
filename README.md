@@ -27,6 +27,8 @@ The original React question page sends one synthetic question to `POST /api/ask`
 | [Ask the documents](http://localhost:5173/documents) | Embeddings and semantic similarity | Enter "How big is your team?" and select **Compare keyword and semantic search**. Look for the Employees passage in the ranked results. The comparison uses OpenAI embeddings. |
 | [Ask the documents](http://localhost:5173/documents) | Vector database | After seeding, enter "How long has the company been in the market?" and select **Search saved vectors**. PostgreSQL returns the three closest saved passages. |
 | [Ask the documents](http://localhost:5173/documents) | RAG evaluation | After seeding, select **Run RAG evaluation** to compare retrieval and answer checks for three fixed demo questions. |
+| [Email automation](http://localhost:5173/automation) | Manually triggered database-to-email workflow | With SMTP configured, click **Email me the largest savings target** to read the current fictional `Test` records and send the result to your inbox. |
+| Backend terminal | Scheduled database-to-email workflow | Run the [one-minute email demo](#one-minute-email-demo), then edit a fictional target and compare the messages that arrive. |
 | [FastAPI interactive docs](http://localhost:8000/docs) | PostgreSQL read through FastAPI | Run `GET /api/test-records` to see the saved fictional records directly. |
 
 ## Run locally
@@ -51,6 +53,8 @@ Pop-Location
 
 To try a change in PostgreSQL, edit only the amount after `AUD $` on one of the five demo descriptions, using a value such as `85,000` or `85000`. The next database lookup reads the new value.
 
+**Configure the email experiment.** In your ignored `backend/.env`, set `EMAIL_SMTP_HOST`, `EMAIL_SMTP_USERNAME`, `EMAIL_SMTP_PASSWORD`, and `EMAIL_TO` using your SMTP provider's settings and your own inbox. Use an SMTP endpoint with implicit TLS. `EMAIL_SMTP_PORT` defaults to `465`. Set `EMAIL_FROM` to your provider's authorised sender if it differs from the SMTP username. Restart FastAPI after editing the file.
+
 **Seed the vector database experiment.** With the pgvector extension installed and enabled in the lab database, run this from the project root. It sends the fictional document passages to OpenAI in one embedding request and refreshes the dedicated table. Run it again after changing the demo documents so searches use the new text.
 
 ```powershell
@@ -72,6 +76,18 @@ npm.cmd --prefix frontend run dev
 ```
 
 Open [the question page](http://localhost:5173). Submitting a question sends it to OpenAI and may incur API charges. Use synthetic, non-sensitive examples only.
+
+### One-minute email demo
+
+With PostgreSQL running and SMTP configured, run this from the project root in PowerShell:
+
+```powershell
+Push-Location backend
+.\.venv\Scripts\python.exe -m app.schedule_savings_target_email
+Pop-Location
+```
+
+The runner sends a baseline email immediately, then attempts four more sends at one-minute intervals. FastAPI and Vite can be closed while it runs. Leave the runner's terminal open or press `Ctrl+C` to stop it. After the first email, commit an edit to the amount on a fictional `Test` record. Each run queries the current rows, so changing which client has the largest target will change the next email.
 
 ## Troubleshooting
 

@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from openai import AsyncOpenAI
 
+from app.api.routes.automation import router as automation_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.evaluation import router as evaluation_router
 from app.api.routes.questions import router as questions_router
@@ -42,3 +43,4 @@ app.include_router(test_records_router)
 app.include_router(questions_router)
 app.include_router(evaluation_router)
 app.include_router(documents_router)
+app.include_router(automation_router)

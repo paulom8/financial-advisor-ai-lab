@@ -10,7 +10,7 @@ from openai import AsyncOpenAI
 from app.core.config import OPENAI_MODEL
 from app.schemas.evaluation import EvaluationCaseResult, EvaluationResponse
 from app.services.openai_service import OpenAIServiceError, answer_question
-from app.services.test_record_service import SYNTHETIC_RECORD_PREFIXES
+from app.services.test_record_service import SYNTHETIC_CLIENTS, parse_demo_target
 from app.services.test_record_tool import TestRecordToolResult
 
 AUD_AMOUNT = r"(?:AUD\s*)?\$?\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)"
@@ -49,16 +49,14 @@ def _matches_balance(answer: str) -> bool:
 
 def _demo_targets(snapshot: TestRecordToolResult) -> dict[str, Decimal]:
     targets = {}
-    expected_clients = {prefix.split(" — ")[1] for prefix in SYNTHETIC_RECORD_PREFIXES}
     for description in snapshot["records"]:
-        client = description.split(" — ")[1]
-        amount = description.rpartition("$")[2]
-        targets[client] = _amount(amount)
+        client, amount = parse_demo_target(description)
+        targets[client] = amount
 
     if (
         snapshot["truncated"]
-        or targets.keys() != expected_clients
-        or len(snapshot["records"]) != len(expected_clients)
+        or targets.keys() != SYNTHETIC_CLIENTS
+        or len(snapshot["records"]) != len(SYNTHETIC_CLIENTS)
     ):
         raise EvaluationDataError(
             "Evaluation needs one valid row for each of the five fictional demo clients. "

@@ -1,6 +1,7 @@
 """Set up the demo table and define the approved fictional savings records."""
 
 import re
+from decimal import Decimal
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -25,6 +26,16 @@ SYNTHETIC_SAVINGS_PATTERN = re.compile(
     SYNTHETIC_PREFIX_PATTERN.pattern
     + r"(?:[0-9]{1,9}|[0-9]{1,3}(?:,[0-9]{3}){1,2})(?:\.[0-9]{2})?$"
 )
+
+
+def parse_demo_target(description: str) -> tuple[str, Decimal]:
+    """Read the client and saved amount from a validated demo description."""
+    _, client, _ = description.split(" \u2014 ", maxsplit=2)
+    amount = Decimal(description.rpartition("$")[2].replace(",", ""))
+    return client, amount
+
+
+SYNTHETIC_CLIENTS = frozenset(parse_demo_target(description)[0] for description in SYNTHETIC_RECORDS)
 
 
 def initialize_test_table(db: Session) -> None:
