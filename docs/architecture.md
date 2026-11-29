@@ -22,6 +22,7 @@ The React pages use Vite and npm. FastAPI exposes the following experiment route
 | `POST /api/ask` | The React form submits `{"question": "..."}`. FastAPI validates it and returns an answer plus `database_function_used` for human review. | The backend calls the OpenAI Responses API using the official Python SDK and may execute the single allowlisted database function. |
 | `GET /api/test-records` | Returns the sample rows from the introductory database experiment. | SQLAlchemy reads the PostgreSQL `"Test"` table. |
 | `POST /api/evaluation` | The evaluation page sends `{"run": true}` and displays the expected answer, actual answer, tool use, and verdict for each of three preset questions. | FastAPI reads the approved PostgreSQL records once and uses the existing OpenAI question flow. |
+| `POST /api/automation/savings-target-email` | The email automation page sends `{"send": true}` and displays the largest saved fictional target and matching clients after SMTP acceptance. | PostgreSQL and an authenticated SMTP server with implicit TLS. |
 
 | `POST /api/documents/retrieve` | Ranks plain-text sections and returns up to three passages with scores. | Local files only. |
 | `POST /api/documents/ask` | Retrieves the same passages and returns an answer, citation IDs, status and passages. | OpenAI (only when passages match). |
@@ -46,6 +47,8 @@ The comparison reads a single snapshot of the same sections for both rankings. E
 The vector database experiment starts with an explicit `python -m app.seed_document_vectors` command. It embeds only the fictional document sections and refreshes the dedicated `document_embeddings` table in one PostgreSQL transaction. The table stores the passage ID, original text, source metadata, embedding model and pgvector value. This is separate from application startup. The saved-vector search embeds the question alone, filters the stored rows to the same model, and runs exact cosine distance ranking in PostgreSQL. Search results show the stored text and cosine similarity. Re-seed after document edits to refresh that snapshot.
 
 The RAG evaluation independently checks whether an expected passage appears in the retrieved results and whether the generated answer includes the expected fact and source. For a question outside the demo documents, retrieval is unscored and the answer must say the question is not covered. This is a fixed benchmark for the original fictional corpus. Its answer rules are lightweight checks for these cases. The report shows the answers and citations for review.
+
+The email workflow reads the same approved fictional `Test` descriptions used by the database tool and ranks their stored targets numerically. Tied clients appear together in one plain-text email. The SMTP credentials, sender and single demo recipient are configured in the backend environment. The button triggers the workflow through FastAPI and displays SMTP acceptance. A separate, foreground Python runner uses the same function for five attempts at one-minute intervals, starting immediately. Each run uses a fresh database lookup. The runner depends on PostgreSQL and SMTP and exits after the demo window.
 
 ## Proposed architecture
 
