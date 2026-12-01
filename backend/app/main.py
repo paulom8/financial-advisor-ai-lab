@@ -7,8 +7,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from openai import AsyncOpenAI
 
 from app.api.routes.automation import router as automation_router
+from app.api.routes.client_follow_up import router as client_follow_up_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.evaluation import router as evaluation_router
+from app.api.routes.gmail_enquiries import router as gmail_enquiries_router
+from app.api.routes.google_workspace import router as google_workspace_router
 from app.api.routes.questions import router as questions_router
 from app.api.routes.test_records import router as test_records_router
 from app.core.config import OPENAI_API_KEY
@@ -36,6 +39,7 @@ app = FastAPI(title="Financial Advisor AI Lab", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_credentials=True,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
@@ -44,3 +48,6 @@ app.include_router(questions_router)
 app.include_router(evaluation_router)
 app.include_router(documents_router)
 app.include_router(automation_router)
+app.include_router(client_follow_up_router)
+app.include_router(google_workspace_router)
+app.include_router(gmail_enquiries_router)

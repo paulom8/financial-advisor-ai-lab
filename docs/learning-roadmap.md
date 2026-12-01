@@ -68,7 +68,7 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 | 12 | Documents and multimodal AI | Not started | |
 | 13 | AI assistants and customisation | Not started | |
 | 14 | Reusable AI components, skills and templates | Not started | |
-| 15 | AI agents and multi-agent architecture | Not started | |
+| 15 | AI agents and multi-agent architecture | In progress | Temporary detour using the savings lookup to learn how an agent adapts to tool results. The baseline proposal was reviewed. Gmail draft creation and live calendar booking await Google account setup and live review. |
 
 ## Experiment log
 
@@ -83,6 +83,10 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 - **Manually triggered email - Completed (29 November 2026).** A live click on the Email automation page read the current fictional `Test` records and displayed Demo Client C with the largest target of AUD $42,000. Gmail accepted the message and the matching email arrived in the configured Outlook mailbox. The same operation can be used in a future scheduling experiment.
 
 - **Scheduled email - Completed (29 November 2026).** The user confirmed that the one-minute Python runner sent emails and that a later message reflected a saved change to a fictional savings target. Each run reads the latest saved targets. The local demo makes up to five attempts.
+
+- **Client follow-up agent - In progress.** The preset request combines a live lookup of fictional savings targets with a simulated calendar. A selectable conflict lets the same request produce a different appointment proposal and a follow-up question. The draft and tool trace are ready for live review.
+
+- **Gmail enquiry drafts - In progress.** A Gmail filter or a person applies the same label to a synthetic inbox message. The lab reuses grounded company-document answers and saves unsent replies in their Gmail threads. Live review is pending.
 
 ### Approved RAG learning sequence (temporary detour)
 

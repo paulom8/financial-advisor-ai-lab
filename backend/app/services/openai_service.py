@@ -15,7 +15,7 @@ from openai import (
     RateLimitError,
     omit,
 )
-from openai.types.responses import FunctionToolParam, Response, ResponseInputParam
+from openai.types.responses import FunctionToolParam, Response, ResponseInputParam, ResponseTextConfigParam
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
@@ -133,6 +133,8 @@ async def _request_response(
     tool_choice: Literal["auto", "none"],
     instructions: str = INSTRUCTIONS,
     include_tools: bool = True,
+    tools: list[FunctionToolParam] = TOOLS,
+    text: ResponseTextConfigParam | None = None,
 ) -> Response:
     try:
         response = await client.responses.create(
@@ -141,7 +143,8 @@ async def _request_response(
             input=input_items,
             max_output_tokens=500,
             store=False,
-            tools=TOOLS if include_tools else omit,
+            tools=tools if include_tools else omit,
+            text=text if text is not None else omit,
             tool_choice=tool_choice if include_tools else omit,
             parallel_tool_calls=False if include_tools else omit,
             include=["reasoning.encrypted_content"] if tool_choice == "auto" else omit,

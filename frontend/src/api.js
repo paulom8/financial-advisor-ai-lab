@@ -1,6 +1,6 @@
 const apiBaseUrl = import.meta.env?.VITE_API_URL?.trim() || 'http://localhost:8000';
 
-async function postJson(path, payload) {
+async function postJson(path, payload, withCredentials = false) {
   let endpoint;
   try {
     const base = apiBaseUrl.replace(/\/+$/, '');
@@ -15,6 +15,7 @@ async function postJson(path, payload) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+      ...(withCredentials ? { credentials: 'include' } : {}),
     });
   } catch {
     throw new Error(`Could not reach ${endpoint.origin}. Check that FastAPI is running at that address and allows this page’s origin.`);
@@ -55,6 +56,36 @@ export async function sendSavingsTargetEmail() {
     throw new Error('The API returned an incomplete email result. Check your inbox before retrying.');
   }
   return data;
+}
+
+export async function runClientFollowUp(request) {
+  const data = await postJson('/api/client-follow-up', request, request.use_google);
+  if (!Array.isArray(data?.appointments) || !Array.isArray(data?.trace) ||
+      typeof data?.calendar?.date !== 'string' || typeof data?.draft?.body !== 'string' ||
+      typeof data?.draft?.subject !== 'string') {
+    throw new Error('The API returned an incomplete agent proposal.');
+  }
+  return data;
+}
+
+export const googleConnectUrl = `${apiBaseUrl.replace(/\/+$/, '')}/api/google/connect`;
+
+export function checkGmailEnquiries() {
+  return postJson('/api/gmail-enquiries/check', {}, true);
+}
+
+export async function getGoogleConnection() {
+  const response = await fetch(`${apiBaseUrl.replace(/\/+$/, '')}/api/google/connection`, { credentials: 'include' });
+  if (!response.ok) throw new Error('Could not check the Google connection.');
+  return response.json();
+}
+
+export function saveGmailDraft(approvalId) {
+  return postJson('/api/client-follow-up/gmail-draft', { approval_id: approvalId }, true);
+}
+
+export function addGoogleCalendarEvents(approvalId) {
+  return postJson('/api/client-follow-up/calendar-events', { approval_id: approvalId }, true);
 }
 
 export async function askDocuments(question, retrieveOnly = false) {

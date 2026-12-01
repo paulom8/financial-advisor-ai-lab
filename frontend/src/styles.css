@@ -90,6 +90,15 @@ button:hover:not(:disabled) { background: #365a46; }
 button:disabled { opacity: .55; cursor: not-allowed; }
 
 .error { color: #923e30; margin: 0; }
+
+.agent-request { margin: 0; padding-left: 14px; border-left: 3px solid #456f58; }
+.agent-conflict { display: flex; gap: 8px; align-items: center; }
+.agent-result { margin-top: 20px; }
+.agent-table-wrapper { overflow-x: auto; }
+.agent-table { width: 100%; border-collapse: collapse; text-align: left; }
+.agent-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid #d9e2d8; }
+.agent-email-body { white-space: pre-wrap; }
+.agent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .answer-question { color: #52635a; font-style: italic; }
 .function-status {
   display: inline-block;

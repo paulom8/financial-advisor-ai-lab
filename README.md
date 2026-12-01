@@ -28,6 +28,8 @@ The original React question page sends one synthetic question to `POST /api/ask`
 | [Ask the documents](http://localhost:5173/documents) | Vector database | After seeding, enter "How long has the company been in the market?" and select **Search saved vectors**. PostgreSQL returns the three closest saved passages. |
 | [Ask the documents](http://localhost:5173/documents) | RAG evaluation | After seeding, select **Run RAG evaluation** to compare retrieval and answer checks for three fixed demo questions. |
 | [Email automation](http://localhost:5173/automation) | Manually triggered database-to-email workflow | With SMTP configured, click **Email me the largest savings target** to read the current fictional `Test` records and send the result to your inbox. |
+| [Client follow-up agent](http://localhost:5173/client-follow-up) | Bounded tool calling and follow-up proposals | Compare two runs with and without a simulated conflict. With [Google connected](#gmail-and-google-calendar), review a live proposal and save the draft or book the appointments. |
+| [Gmail enquiry replies](http://localhost:5173/gmail-enquiries) | Grounded email drafts from labelled inbox messages | [Connect Gmail and label two synthetic emails](#gmail-enquiry-replies). Compare a filter-labelled website enquiry with an ordinary email you label yourself. |
 | Backend terminal | Scheduled database-to-email workflow | Run the [one-minute email demo](#one-minute-email-demo), then edit a fictional target and compare the messages that arrive. |
 | [FastAPI interactive docs](http://localhost:8000/docs) | PostgreSQL read through FastAPI | Run `GET /api/test-records` to see the saved fictional records directly. |
 
@@ -88,6 +90,26 @@ Pop-Location
 ```
 
 The runner sends a baseline email immediately, then attempts four more sends at one-minute intervals. FastAPI and Vite can be closed while it runs. Leave the runner's terminal open or press `Ctrl+C` to stop it. After the first email, commit an edit to the amount on a fictional `Test` record. Each run queries the current rows, so changing which client has the largest target will change the next email.
+
+### Gmail and Google Calendar
+
+For the local experiment, use a Google Cloud project with the **Gmail API** and **Google Calendar API** enabled. Configure the project's OAuth consent screen and add your Google account as a test user if the app is in Testing. Create an OAuth client of type **Web application** and add this authorised redirect URI:
+
+```text
+http://localhost:8000/api/google/google-callback
+```
+
+Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `EMAIL_TO` in the ignored `backend/.env`, then restart FastAPI. Open the [client follow-up page](http://localhost:5173/client-follow-up) using `localhost`. Click **Connect Gmail and Google Calendar** and grant the requested permissions. The connection is held in memory while the backend is running and until the Google access token expires.
+
+Run the agent with **Use my Google Calendar** selected. It checks the primary calendar's availability. Review the results and click **Save to Gmail Drafts** or **Add to Google Calendar**. The draft is addressed to `EMAIL_TO`. Review and send it in Gmail. Calendar events are private demo appointments on the primary calendar, with no guests. Google Calendar availability is checked again before creating events.
+
+### Gmail enquiry replies
+
+In Gmail, create the label `Lab enquiry`. Create a filter that applies this label when the subject contains `[Lab enquiry]`. If you know the website sender address, include it in the filter. For other synthetic test messages, apply the same label manually to an inbox conversation.
+
+On [Gmail enquiry replies](http://localhost:5173/gmail-enquiries), connect Gmail again and consent to read access. Click **Check now** for a single check or **Start automatic checks** to check approximately every 30 seconds while the page is open and the Google session is active. This experiment scans the latest 25 labelled inbox messages and processes up to three new messages per check, including separate messages in the same conversation. Use synthetic enquiries only. The selected message's plain-text question and the matching company passages go to OpenAI. Attachments and mail headers are outside the model input.
+
+Send `[Lab enquiry] Saturday opening hours` and `Quick question about Saturday` as two separate messages. With automatic checks running, the first should get a reply draft. Apply `Lab enquiry` to the second and it should then get its own draft. The drafts stay in their original threads for review and manual sending. Messages outside the documents are counted without creating drafts.
 
 ## Troubleshooting
 
