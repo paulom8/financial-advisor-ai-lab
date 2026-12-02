@@ -30,6 +30,7 @@ The original React question page sends one synthetic question to `POST /api/ask`
 | [Email automation](http://localhost:5173/automation) | Manually triggered database-to-email workflow | With SMTP configured, click **Email me the largest savings target** to read the current fictional `Test` records and send the result to your inbox. |
 | [Client follow-up agent](http://localhost:5173/client-follow-up) | Bounded tool calling and follow-up proposals | Compare two runs with and without a simulated conflict. With [Google connected](#gmail-and-google-calendar), review a live proposal and save the draft or book the appointments. |
 | [Gmail enquiry replies](http://localhost:5173/gmail-enquiries) | Grounded email drafts from labelled inbox messages | [Connect Gmail and label two synthetic emails](#gmail-enquiry-replies). Compare a filter-labelled website enquiry with an ordinary email you label yourself. |
+| [Try MCP](http://localhost:5173/mcp) | Discover and call one local MCP tool | [Connect and discover the tool](#try-mcp), run it, and inspect the requests and responses. |
 | Backend terminal | Scheduled database-to-email workflow | Run the [one-minute email demo](#one-minute-email-demo), then edit a fictional target and compare the messages that arrive. |
 | [FastAPI interactive docs](http://localhost:8000/docs) | PostgreSQL read through FastAPI | Run `GET /api/test-records` to see the saved fictional records directly. |
 
@@ -78,6 +79,22 @@ npm.cmd --prefix frontend run dev
 ```
 
 Open [the question page](http://localhost:5173). Submitting a question sends it to OpenAI and may incur API charges. Use synthetic, non-sensitive examples only.
+
+### Try MCP
+
+If your backend environment predates this experiment, update it from the project root and restart FastAPI.
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+```
+
+With the fictional records seeded and both dev servers running, open [Try MCP](http://localhost:5173/mcp).
+
+1. Click **Connect and discover** to send `tools/list` and see the tool's name and description.
+2. Click **Run tool** to send `tools/call` and see the fictional client or tied clients with the largest target. Open **Inspect MCP request and response** to see the JSON exchanged at either step.
+3. Save a different amount on a fictional `Test` record, then run the tool again. Set one target higher than the displayed maximum to see the winner change.
+
+The browser calls the local MCP endpoint at `http://localhost:8000/mcp/` using Streamable HTTP. A compatible MCP client can connect to that same URL. The tool reads PostgreSQL and uses no model or email service.
 
 ### One-minute email demo
 

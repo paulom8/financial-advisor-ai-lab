@@ -26,6 +26,8 @@ The user approved integration after the implementation review and walkthrough.
 
 **Edited targets follow-up, 22 November 2026.** The original filter excluded a demo record when its amount changed. The tool now checks the approved client and goal separately from the numeric target. The seed command preserves edited amounts. All 13 backend tests passed, and a live question returned Demo Client B at AUD $85,000 from the edited PostgreSQL record.
 
+**Local MCP tool - Completed (2 December 2026).** The user confirmed the Try MCP page worked after the local setup and timeout fix. The page discovers and calls the shared fictional savings lookup and shows both MCP exchanges for inspection.
+
 ## Current focus
 
 **Model evaluation — In progress, 22 November 2026.** The separate **Evaluate the model** page scores the largest savings target, an absent client, and a general compound interest question. It checks tool use and the answer independently. The user can edit a fictional target and rerun the evaluation against the current records.

@@ -9,9 +9,9 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.services.savings_target_email import (
     EmailConfigurationError,
-    SavingsTargetDataError,
     send_largest_savings_target,
 )
+from app.services.test_record_tool import SavingsTargetDataError
 
 router = APIRouter(prefix="/api/automation", tags=["automation"])
 

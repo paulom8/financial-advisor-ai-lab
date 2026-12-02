@@ -1,10 +1,11 @@
-"""Read-only, bounded database access for the model's function call."""
+"""Read-only, bounded database access for fictional savings tools."""
 
+from decimal import Decimal
 from typing import TypedDict
 
 from app.db.session import SessionLocal
 from app.repositories.test_record_repository import TestRecordRepository
-from app.services.test_record_service import SYNTHETIC_SAVINGS_PATTERN
+from app.services.test_record_service import SYNTHETIC_SAVINGS_PATTERN, parse_demo_target
 
 
 MAX_TOOL_RECORDS = 50
@@ -14,6 +15,10 @@ class TestRecordToolResult(TypedDict):
     limit: int
     truncated: bool
     records: list[str]
+
+
+class SavingsTargetDataError(Exception):
+    """The saved demo records cannot provide a reliable winner."""
 
 
 def list_test_records_for_tool() -> TestRecordToolResult:
@@ -30,3 +35,15 @@ def list_test_records_for_tool() -> TestRecordToolResult:
         "truncated": len(descriptions) > MAX_TOOL_RECORDS,
         "records": descriptions[:MAX_TOOL_RECORDS],
     }
+
+
+def find_largest_savings_target() -> tuple[list[str], Decimal]:
+    """Read current fictional targets and return the maximum and all clients tied at it."""
+    snapshot = list_test_records_for_tool()
+    if snapshot["truncated"] or not snapshot["records"]:
+        raise SavingsTargetDataError("Check the Test table for the seeded fictional savings targets.")
+
+    targets = [parse_demo_target(description) for description in snapshot["records"]]
+    largest = max(amount for _, amount in targets)
+    clients = sorted({client for client, amount in targets if amount == largest})
+    return clients, largest

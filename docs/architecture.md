@@ -57,6 +57,8 @@ The client follow-up agent exposes two read-only tools and allows up to one call
 
 The Gmail enquiry demo uses the same label for website filters and manual selection of synthetic test messages. The local page can poll while open. FastAPI checks for existing drafts and a stable reply message ID before using the existing document retrieval and generation service. Replies use the source message's subject, threading headers and Gmail thread ID. Only a plain-text enquiry and the retrieved company passages enter the model request. A draft requires a supported answer, and the user reviews and sends it in Gmail.
 
+The Try MCP page acts as a client for the MCP server mounted at `/mcp/` on the local FastAPI process. The Python MCP SDK serves the endpoint over stateless Streamable HTTP. The browser sends `tools/list` to discover `get_largest_savings_target` and `tools/call` to invoke it without arguments. The page displays the exchanged JSON. The tool uses the same read-only calculation as the email workflow, reads current approved fictional records on every call, and returns the clients, exact amount, and currency. It uses PostgreSQL and no model or email service.
+
 ## Proposed architecture
 
 The proposed direction is a simple modular monolith, growing only when an experiment needs another component:

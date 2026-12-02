@@ -15,12 +15,7 @@ from app.core.config import (
     EMAIL_SMTP_USERNAME,
     EMAIL_TO,
 )
-from app.services.test_record_service import parse_demo_target
-from app.services.test_record_tool import list_test_records_for_tool
-
-
-class SavingsTargetDataError(Exception):
-    """The saved demo records cannot provide a reliable winner."""
+from app.services.test_record_tool import find_largest_savings_target
 
 
 class EmailConfigurationError(Exception):
@@ -41,13 +36,7 @@ def send_largest_savings_target() -> tuple[list[str], Decimal]:
     except (ValueError, MessageError) as exc:
         raise EmailConfigurationError("Check EMAIL_SMTP_PORT, EMAIL_FROM and EMAIL_TO in backend/.env.") from exc
 
-    snapshot = list_test_records_for_tool()
-    if snapshot["truncated"] or not snapshot["records"]:
-        raise SavingsTargetDataError("Check the Test table for the seeded fictional savings targets.")
-
-    targets = [parse_demo_target(description) for description in snapshot["records"]]
-    largest = max(amount for _, amount in targets)
-    clients = sorted({client for client, amount in targets if amount == largest})
+    clients, largest = find_largest_savings_target()
 
     message = EmailMessage()
     message["From"] = sender

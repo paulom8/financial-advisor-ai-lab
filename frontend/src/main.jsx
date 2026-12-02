@@ -6,6 +6,7 @@ import ClientFollowUpPage from './ClientFollowUpPage.jsx';
 import EvaluationPage from './EvaluationPage.jsx';
 import DocumentsPage from './DocumentsPage.jsx';
 import GmailEnquiriesPage from './GmailEnquiriesPage.jsx';
+import McpPage from './McpPage.jsx';
 import './styles.css';
 
 const path = window.location.pathname.replace(/\/+$/, '');
@@ -15,6 +16,7 @@ const pages = new Map([
   ['/documents', DocumentsPage],
   ['/evaluation', EvaluationPage],
   ['/gmail-enquiries', GmailEnquiriesPage],
+  ['/mcp', McpPage],
 ]);
 const Page = pages.get(path) ?? App;
 
