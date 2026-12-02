@@ -8,9 +8,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.db.session import engine
 from app.services.savings_target_email import (
     EmailConfigurationError,
-    SavingsTargetDataError,
     send_largest_savings_target,
 )
+from app.services.test_record_tool import SavingsTargetDataError
 
 
 INTERVAL_SECONDS = 60

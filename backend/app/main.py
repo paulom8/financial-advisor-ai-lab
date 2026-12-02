@@ -1,6 +1,7 @@
 """FastAPI application entry point."""
 
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
+from importlib.util import find_spec
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +20,13 @@ from app.db.session import SessionLocal, engine
 from app.services.test_record_service import initialize_test_table
 
 
+# Keep the rest of the lab available in environments set up before the MCP experiment.
+if find_spec("mcp") is not None:
+    from app import mcp_savings
+else:
+    mcp_savings = None
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     """Initialize the demo database and share the HTTP client across requests."""
@@ -28,7 +36,9 @@ async def lifespan(_: FastAPI):
             initialize_test_table(db)
         if OPENAI_API_KEY:
             client = AsyncOpenAI(api_key=OPENAI_API_KEY, timeout=30.0, max_retries=0)
-        yield {"openai_client": client}
+        mcp_lifespan = mcp_savings.server.session_manager.run() if mcp_savings else nullcontext()
+        async with mcp_lifespan:
+            yield {"openai_client": client}
     finally:
         if client is not None:
             await client.close()
@@ -51,3 +61,5 @@ app.include_router(automation_router)
 app.include_router(client_follow_up_router)
 app.include_router(google_workspace_router)
 app.include_router(gmail_enquiries_router)
+if mcp_savings:
+    app.mount("/mcp", mcp_savings.http_app)

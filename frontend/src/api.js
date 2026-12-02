@@ -1,4 +1,52 @@
 const apiBaseUrl = import.meta.env?.VITE_API_URL?.trim() || 'http://localhost:8000';
+export const savingsMcpUrl = `${apiBaseUrl.replace(/\/+$/, '')}/mcp/`;
+const mcpVersion = '2026-07-28';
+let nextMcpRequestId = 1;
+
+export async function requestSavingsMcp(method, params = {}) {
+  const request = {
+    jsonrpc: '2.0',
+    id: nextMcpRequestId++,
+    method,
+    params: {
+      ...params,
+      _meta: {
+        'io.modelcontextprotocol/protocolVersion': mcpVersion,
+        'io.modelcontextprotocol/clientCapabilities': {},
+        'io.modelcontextprotocol/clientInfo': { name: 'Financial Advisor AI Lab page', version: '1.0.0' },
+      },
+    },
+  };
+  let response;
+  try {
+    response = await fetch(savingsMcpUrl, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json, text/event-stream',
+        'Content-Type': 'application/json',
+        'MCP-Protocol-Version': mcpVersion,
+        'Mcp-Method': method,
+        ...(params.name ? { 'Mcp-Name': params.name } : {}),
+      },
+      body: JSON.stringify(request),
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (error) {
+    if (error.name === 'TimeoutError') throw new Error('The MCP request timed out. Try again.');
+    throw new Error('Could not reach the local MCP server. Check that FastAPI is running.');
+  }
+
+  if (response.status === 404) {
+    throw new Error('The MCP endpoint is unavailable. Install the updated backend requirements and restart FastAPI.');
+  }
+  const message = await response.json().catch(() => null);
+  if (message?.error?.message) throw new Error(message.error.message);
+  if (!response.ok) throw new Error(`The MCP server returned HTTP ${response.status}.`);
+  if (message?.jsonrpc !== '2.0' || message.id !== request.id || !message.result) {
+    throw new Error('The server did not return the expected MCP response.');
+  }
+  return { request, response: message };
+}
 
 async function postJson(path, payload, withCredentials = false) {
   let endpoint;

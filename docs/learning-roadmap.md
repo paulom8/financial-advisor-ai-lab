@@ -57,7 +57,7 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 | 1 | Data processing and databases | Explored | Existing PostgreSQL sample-record path is supporting application context. Five explicitly seeded fictional goals support the function-calling experiment. |
 | 2 | AI development tools and coding agents | Explored | Used Codex for a focused endpoint verification; broader coding-agent capabilities remain to explore. |
 | 3 | AI application architecture and deployment | Not started | |
-| 4 | APIs, SDKs, MCP, connectors, plugins and integrations | Explored | Called OpenAI through its Python SDK behind a FastAPI route and displayed the response in React. MCP, connectors, and plugins remain to explore. |
+| 4 | APIs, SDKs, MCP, connectors, plugins and integrations | Explored | Called OpenAI through its Python SDK and used a local MCP client to discover and call a read-only tool. Connectors and plugins remain to explore. |
 | 5 | AI evaluation, testing and observability | In progress | Added regression tests for the question flow. The current experiment checks a live model's tool choice and answers on three preset questions. Broader observability remains open. |
 | 6 | Security, privacy and governance | Not started | |
 | 7 | Tools and function calling | Completed | Verified and reviewed the single read-only PostgreSQL function, approved fictional dataset, result limit, and React indicator. |
@@ -87,6 +87,8 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 - **Client follow-up agent - In progress.** The preset request combines a live lookup of fictional savings targets with a simulated calendar. A selectable conflict lets the same request produce a different appointment proposal and a follow-up question. The draft and tool trace are ready for live review.
 
 - **Gmail enquiry drafts - In progress.** A Gmail filter or a person applies the same label to a synthetic inbox message. The lab reuses grounded company-document answers and saves unsent replies in their Gmail threads. Live review is pending.
+
+- **Local MCP tool - Completed (2 December 2026).** The user confirmed the Try MCP page worked after the local setup and timeout fix. The walkthrough covered discovery, calling the read-only fictional savings lookup, and inspecting the MCP requests and responses.
 
 ### Approved RAG learning sequence (temporary detour)
 
