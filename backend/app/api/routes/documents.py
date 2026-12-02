@@ -13,6 +13,7 @@ from app.services.document_embeddings import (
     embed_texts,
     semantic_rank,
 )
+from app.services.document_hybrid_search import HybridPassage, hybrid_rank
 from app.services.document_rag import Passage, generate, load_sections, retrieve
 from app.services.rag_evaluation import RagEvaluationReport, evaluate_rag
 from app.services.document_vector_search import rank_saved_passages
@@ -28,6 +29,7 @@ class RetrievalResponse(BaseModel):
 class ComparisonResponse(BaseModel):
     keyword_passages: list[Passage]
     semantic_passages: list[SemanticPassage]
+    hybrid_passages: list[HybridPassage]
     embedding_model: str
 
 
@@ -74,9 +76,11 @@ async def compare_retrieval(payload: QuestionRequest, request: Request):
         semantic = await semantic_rank(payload.question, sections, request.state.openai_client)
     except OpenAIServiceError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    keyword = retrieve(payload.question, sections)
     return ComparisonResponse(
-        keyword_passages=retrieve(payload.question, sections),
+        keyword_passages=keyword,
         semantic_passages=semantic,
+        hybrid_passages=hybrid_rank(keyword, semantic),
         embedding_model=EMBEDDING_MODEL,
     )
 

@@ -5,6 +5,7 @@ import RagEvaluation from './RagEvaluation.jsx';
 
 const EXAMPLES = [
   'How big is your team?',
+  'How big is the team at the Jersey St office?',
   'How often does the demo policy review a savings goal?',
   'Is there a fee for changing a goal?',
   'Where is the company located?',
@@ -16,14 +17,14 @@ const EXAMPLES = [
   'What AI consulting services are offered?',
 ];
 
-function Passages({ passages, semantic = false }) {
+function Passages({ passages, scoreLabel = 'Keyword score', scoreDigits = 0 }) {
   if (passages.length === 0) return <p>No matching passages found.</p>;
 
   return passages.map((p, index) => (
     <div className="passage" key={p.id}>
       <strong>{index + 1}. {p.document} - {p.section}</strong>
       <p className="privacy-note">
-        {semantic ? `Cosine similarity: ${p.score.toFixed(3)}` : `Keyword score: ${p.score}`}
+        {scoreLabel}: {p.score.toFixed(scoreDigits)}
       </p>
       <p>{p.text}</p>
     </div>
@@ -41,7 +42,7 @@ function Result({ result }) {
             <p className="privacy-note">
               OpenAI embedded the question using {result.embedding_model}. PostgreSQL ranked the saved passages.
             </p>
-            <Passages passages={result.passages} semantic />
+            <Passages passages={result.passages} scoreLabel="Cosine similarity" scoreDigits={3} />
           </>
         )}
       </article>
@@ -55,8 +56,9 @@ function Result({ result }) {
         {result.error ? <p role="alert" className="error">{result.error}</p> : (
           <>
             <p className="privacy-note">
-              Embedding model: {result.embedding_model}. Cosine similarity ranks passages by how closely
-              their vectors align with the question vector. These scores use a different scale from keyword scores.
+              Semantic search uses cosine similarity with {result.embedding_model} embeddings.
+              Hybrid search combines positions in the two lists using reciprocal rank fusion.
+              A passage earns points from each list it appears in, with more points for a higher rank.
             </p>
             <div className="case-answers">
               <section>
@@ -65,7 +67,11 @@ function Result({ result }) {
               </section>
               <section>
                 <h3>Semantic search ({result.semantic_passages.length})</h3>
-                <Passages passages={result.semantic_passages} semantic />
+                <Passages passages={result.semantic_passages} scoreLabel="Cosine similarity" scoreDigits={3} />
+              </section>
+              <section>
+                <h3>Hybrid search ({result.hybrid_passages.length})</h3>
+                <Passages passages={result.hybrid_passages} scoreLabel="Rank fusion score" scoreDigits={5} />
               </section>
             </div>
           </>
@@ -150,7 +156,7 @@ export default function DocumentsPage() {
         <div className="document-actions">
           <button disabled={!canSubmit} type="submit">Ask the documents</button>
           <button disabled={!canSubmit} type="button" onClick={(event) => submit(event, 'retrieve')}>Retrieve passages only</button>
-          <button disabled={!canSubmit} type="button" onClick={(event) => submit(event, 'compare')}>Compare keyword and semantic search</button>
+          <button disabled={!canSubmit} type="button" onClick={(event) => submit(event, 'compare')}>Compare search methods</button>
           <button disabled={!canSubmit} type="button" onClick={(event) => submit(event, 'vectors')}>Search saved vectors</button>
         </div>
         <p className="privacy-note">Use synthetic data only. Ask, compare and saved vector search may incur OpenAI API charges. Retrieve passages only runs offline.</p>
