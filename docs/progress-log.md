@@ -42,6 +42,8 @@ Verification passed with 18 backend tests, nine frontend tests, and a frontend p
 
 **RAG evaluation - In progress.** The documents page runs a direct employee question, a paraphrase and an unsupported fee question through keyword and saved-vector retrieval and the same model answer path. It checks retrieval and answers independently and displays the supporting citations. Live review is pending.
 
+**Hybrid search - In progress.** The user compared keyword and semantic results for the Jersey St team question. Keyword search found Office location, and semantic search found Employees in third place. The comparison now includes a reciprocal rank fusion column. Live review of the combined ranking is pending.
+
 ## Still to explore
 
 The roadmap tracks the remaining areas, including AI application architecture and deployment; MCP, connectors, and plugins; model evaluation and observability; security and governance; prompts; workflows; context and retrieval; multimodal inputs and outputs; assistants; reusable AI components; and agents.

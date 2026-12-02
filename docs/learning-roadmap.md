@@ -64,7 +64,7 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 | 8 | AI interaction and model capabilities | Explored | Sent a synthetic question and reviewed the returned text in the React page. |
 | 9 | Prompt engineering and instructions | Not started | |
 | 10 | Automation and workflows | Explored | Manual and scheduled email delivery confirmed. The one-minute runner reflected a saved database edit on a later run. |
-| 11 | Knowledge management, context and RAG | In progress | Temporary approved detour: keyword-based RAG and semantic retrieval completed and reviewed. Vector databases are next. |
+| 11 | Knowledge management, context and RAG | In progress | Temporary approved detour: keyword-based RAG and semantic retrieval completed and reviewed. Saved-vector search, hybrid search, and RAG evaluation await live review. |
 | 12 | Documents and multimodal AI | Not started | |
 | 13 | AI assistants and customisation | Not started | |
 | 14 | Reusable AI components, skills and templates | Not started | |
@@ -95,7 +95,7 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 1. Keyword-based RAG - Completed.
 2. Embeddings and semantic similarity - Completed (26 November 2026). In live review, semantic search found Operating history for "How long has the company been in the market?"
 3. Vector databases - In progress. Nine demo passage embeddings are saved. The search ranks the stored passages in PostgreSQL. Live review is pending.
-4. Hybrid search - Not started.
+4. Hybrid search - In progress. The search comparison merges the keyword and semantic rankings using reciprocal rank fusion. Live review with the Jersey St team question is pending.
 5. Reranking - Not started.
 6. RAG evaluation - In progress. Moved ahead of hybrid search and reranking to measure the current baseline first. Three cases compare keyword and saved-vector retrieval and answers. Live review is pending.
 7. Advanced and conversational RAG - Not started.
