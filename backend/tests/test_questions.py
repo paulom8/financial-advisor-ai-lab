@@ -23,9 +23,11 @@ with patch("dotenv.load_dotenv"), patch.dict(os.environ, {}, clear=True):
     from app.services.test_record_tool import MAX_TOOL_RECORDS
 
 
-def model_response(*content, status="completed", incomplete_details=None):
+def model_response(*content, status="completed", incomplete_details=None, usage=None):
     return httpx.Response(200, json={
         "id": "resp_synthetic",
+        "model": "synthetic-model",
+        "usage": usage,
         "object": "response",
         "status": status,
         "incomplete_details": incomplete_details,
@@ -45,9 +47,11 @@ def function_call(**overrides):
     }
 
 
-def tool_response(*items, status="completed"):
+def tool_response(*items, status="completed", usage=None):
     return httpx.Response(200, json={
         "id": "resp_function_call",
+        "model": "synthetic-model",
+        "usage": usage,
         "object": "response",
         "status": status,
         "output": list(items),
@@ -203,7 +207,14 @@ class QuestionEndpointTests(TestCase):
             response = api.post("/api/ask", json={"question": "  What is two plus two? "})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"answer": "Four.", "database_function_used": False})
+        result = response.json()
+        usage = result.pop("usage")
+        self.assertEqual(result, {"answer": "Four.", "database_function_used": False})
+        self.assertEqual(usage["api_calls"], 1)
+        self.assertEqual(usage["calls"][0]["model"], "synthetic-model")
+        self.assertIsNone(usage["totals"]["input_tokens"])
+        self.assertIsNone(usage["totals"]["cache_hit_percent"])
+        self.assertGreaterEqual(usage["response_time_ms"], usage["api_time_ms"])
         provider.assert_called_once()
         request = provider.call_args.args[0]
         self.assertEqual(request.method, "POST")
@@ -230,8 +241,19 @@ class QuestionEndpointTests(TestCase):
         }
         call = function_call()
         provider = Mock(side_effect=[
-            tool_response(reasoning, call),
-            model_response({"type": "output_text", "text": "Demo Client C has the largest target at AUD $42,000."}),
+            tool_response(reasoning, call, usage={
+                "input_tokens": 100, "output_tokens": 20, "total_tokens": 120,
+                "input_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 50},
+                "output_tokens_details": {"reasoning_tokens": 5},
+            }),
+            model_response(
+                {"type": "output_text", "text": "Demo Client C has the largest target at AUD $42,000."},
+                usage={
+                    "input_tokens": 300, "output_tokens": 40, "total_tokens": 340,
+                    "input_tokens_details": {"cached_tokens": 50, "cache_write_tokens": 0},
+                    "output_tokens_details": {"reasoning_tokens": 10},
+                },
+            ),
         ])
         with local_api(provider) as api, patch(
             "app.api.routes.questions.list_test_records_for_tool", return_value=records
@@ -239,7 +261,17 @@ class QuestionEndpointTests(TestCase):
             response = api.post("/api/ask", json={"question": "Which client has the largest target?"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {
+        result = response.json()
+        usage = result.pop("usage")
+        self.assertEqual(usage["api_calls"], 2)
+        self.assertEqual([c["total_tokens"] for c in usage["calls"]], [120, 340])
+        totals = usage["totals"]
+        self.assertEqual(totals["ordinary_input_tokens"], 300)
+        self.assertEqual(totals["cache_hit_percent"], 12.5)
+        self.assertEqual(totals["reasoning_tokens"], 15)
+        self.assertEqual(totals["output_tokens"], 60)
+        self.assertEqual(totals["total_tokens"], 460)
+        self.assertEqual(result, {
             "answer": "Demo Client C has the largest target at AUD $42,000.",
             "database_function_used": True,
         })
@@ -450,10 +482,13 @@ class QuestionEndpointTests(TestCase):
             refusal = api.post("/api/ask", json=question)
             incomplete = api.post("/api/ask", json=question)
         self.assertEqual(refusal.status_code, 200)
-        self.assertEqual(refusal.json(), {
+        result = refusal.json()
+        self.assertEqual(result.pop("usage")["api_calls"], 1)
+        self.assertEqual(result, {
             "answer": "I can only provide general information.",
             "database_function_used": False,
         })
         self.assertEqual(incomplete.status_code, 502)
+        self.assertEqual(incomplete.json()["usage"]["api_calls"], 1)
         self.assertIn("output limit", incomplete.json()["detail"])
         self.assertNotIn("A partial sentence", incomplete.text)

@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.usage import RequestUsage
+
 
 class QuestionRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -12,3 +14,4 @@ class QuestionRequest(BaseModel):
 class QuestionResponse(BaseModel):
     answer: str
     database_function_used: bool
+    usage: RequestUsage

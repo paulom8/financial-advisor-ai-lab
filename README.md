@@ -34,6 +34,7 @@ The original React question page sends one synthetic question to `POST /api/ask`
 | [Try MCP](http://localhost:5173/mcp) | Discover and call one local MCP tool | [Connect and discover the tool](#try-mcp), run it, and inspect the requests and responses. |
 | Backend terminal | Scheduled database-to-email workflow | Run the [one-minute email demo](#one-minute-email-demo), then edit a fictional target and compare the messages that arrive. |
 | [FastAPI interactive docs](http://localhost:8000/docs) | PostgreSQL read through FastAPI | Run `GET /api/test-records` to see the saved fictional records directly. |
+| [FastAPI interactive docs](http://localhost:8000/docs) | Token usage and timing | Inspect `usage.calls` and `usage.totals` in a `POST /api/ask` response. Compare a direct answer with a database question. Each submission uses the paid API. |
 
 ## Run locally
 
