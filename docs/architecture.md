@@ -19,7 +19,7 @@ The React pages use Vite and npm. FastAPI exposes the following experiment route
 
 | FastAPI route | Request and result | External dependency |
 |---|---|---|
-| `POST /api/ask` | The React form submits `{"question": "..."}`. FastAPI validates it and returns an answer plus `database_function_used` for human review. | The backend calls the OpenAI Responses API using the official Python SDK and may execute the single allowlisted database function. |
+| `POST /api/ask` | The React form submits `{"question": "..."}`. FastAPI returns the answer, `database_function_used` and request-scoped `usage`. | The backend calls the OpenAI Responses API using the official Python SDK and may execute the single allowlisted database function. |
 | `GET /api/test-records` | Returns the sample rows from the introductory database experiment. | SQLAlchemy reads the PostgreSQL `"Test"` table. |
 | `POST /api/evaluation` | The evaluation page sends `{"run": true}` and displays the expected answer, actual answer, tool use, and verdict for each of three preset questions. | FastAPI reads the approved PostgreSQL records once and uses the existing OpenAI question flow. |
 | `POST /api/automation/savings-target-email` | The email automation page sends `{"send": true}` and displays the largest saved fictional target and matching clients after SMTP acceptance. | PostgreSQL and an authenticated SMTP server with implicit TLS. |
@@ -58,6 +58,14 @@ The client follow-up agent exposes two read-only tools and allows up to one call
 The Gmail enquiry demo uses the same label for website filters and manual selection of synthetic test messages. The local page can poll while open. FastAPI checks for existing drafts and a stable reply message ID before using the existing document retrieval and generation service. Replies use the source message's subject, threading headers and Gmail thread ID. Only a plain-text enquiry and the retrieved company passages enter the model request. A draft requires a supported answer, and the user reviews and sends it in Gmail.
 
 The Try MCP page acts as a client for the MCP server mounted at `/mcp/` on the local FastAPI process. The Python MCP SDK serves the endpoint over stateless Streamable HTTP. The browser sends `tools/list` to discover `get_largest_savings_target` and `tools/call` to invoke it without arguments. The page displays the exchanged JSON. The tool uses the same read-only calculation as the email workflow, reads current approved fictional records on every call, and returns the clients, exact amount, and currency. It uses PostgreSQL and no model or email service.
+
+### Question usage and timing
+
+Only `/api/ask` opts into collection so far. One collector lives for the duration of the question. It keeps no prompts, answers or tool data and makes no additional calls. `usage.calls` lists SDK attempts in order with the returned model, counters and elapsed milliseconds. Handled errors after an attempt retain `detail` and include usage even for incomplete answers. A failed attempt without a response has timing but no provider counters.
+
+`usage.totals` sums each reported counter separately. A missing counter on any call makes that combined field null. Zero means a reported zero. Reasoning is part of output. Following [OpenAI's caching guide](https://developers.openai.com/api/docs/guides/prompt-caching), ordinary input subtracts cache reads and writes from input. Write lifetime counts are subdivisions of writes. Cache hit percentage divides cached input by all input across calls and is null for missing or zero denominators. Combined consumption is cumulative, not the size of a single context window.
+
+`api_calls` counts SDK attempts. `api_time_ms` sums their elapsed times including network and SDK overhead. Request `response_time_ms` measures the question handler through answer processing, including any database lookup. It excludes browser transport and response serialisation.
 
 ## Proposed architecture
 

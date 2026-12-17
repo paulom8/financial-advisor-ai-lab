@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable
+from time import perf_counter
 from typing import Literal
 
 from openai import (
@@ -21,6 +22,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.config import OPENAI_MODEL
 from app.services.test_record_tool import TestRecordToolResult
+from app.services.token_usage import UsageCollector
 
 
 TOOL_NAME = "list_test_records"
@@ -61,6 +63,8 @@ async def answer_question(
     question: str,
     client: AsyncOpenAI | None,
     list_records: Callable[[], TestRecordToolResult],
+    *,
+    usage: UsageCollector | None = None,
 ) -> tuple[str, bool]:
     """Answer one question, optionally completing one validated read-only call."""
     if client is None:
@@ -69,7 +73,7 @@ async def answer_question(
             status_code=503,
         )
 
-    response = await _request_response(client, question, tool_choice="auto")
+    response = await _request_response(client, question, tool_choice="auto", usage=usage)
     calls = [item for item in response.output if item.type == "function_call"]
     if not calls:
         return _answer_text(response), False
@@ -114,6 +118,7 @@ async def answer_question(
             },
         ],
         tool_choice="none",
+        usage=usage,
     )
     if any(item.type == "function_call" for item in response.output):
         raise OpenAIServiceError("OpenAI requested more than one database function call.")
@@ -135,7 +140,10 @@ async def _request_response(
     include_tools: bool = True,
     tools: list[FunctionToolParam] = TOOLS,
     text: ResponseTextConfigParam | None = None,
+    usage: UsageCollector | None = None,
 ) -> Response:
+    response = None
+    started = perf_counter()
     try:
         response = await client.responses.create(
             model=OPENAI_MODEL,
@@ -176,6 +184,9 @@ async def _request_response(
         ) from exc
     except OpenAIError as exc:
         raise OpenAIServiceError("OpenAI could not complete the request. Please try again.") from exc
+    finally:
+        if usage is not None:
+            usage.record(response, (perf_counter() - started) * 1000)
 
     if response.status != "completed":
         if response.incomplete_details and response.incomplete_details.reason == "max_output_tokens":

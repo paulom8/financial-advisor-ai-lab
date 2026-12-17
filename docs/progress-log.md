@@ -30,6 +30,8 @@ The user approved integration after the implementation review and walkthrough.
 
 ## Current focus
 
+**Backend token usage collection - In progress, 17 December 2026.** Step 1 adds per-call and combined metadata to `POST /api/ask`. Compare the time spent waiting for OpenAI with the total backend time for a question that uses the database. This contributes to F04. Test expectations updated. No tests or live calls run for this change. The UI remains unchanged.
+
 **Model evaluation — In progress, 22 November 2026.** The separate **Evaluate the model** page scores the largest savings target, an absent client, and a general compound interest question. It checks tool use and the answer independently. The user can edit a fictional target and rerun the evaluation against the current records.
 
 Verification passed with 18 backend tests, nine frontend tests, and a frontend production build. A browser run used local PostgreSQL and simulated provider replies to show separate failures for a wrong amount and a missing lookup, and a pass for the general question. The first live evaluation is pending user review.

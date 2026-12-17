@@ -58,7 +58,7 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 | 2 | AI development tools and coding agents | Explored | Used Codex for a focused endpoint verification; broader coding-agent capabilities remain to explore. |
 | 3 | AI application architecture and deployment | Not started | |
 | 4 | APIs, SDKs, MCP, connectors, plugins and integrations | Explored | Called OpenAI through its Python SDK and used a local MCP client to discover and call a read-only tool. Connectors and plugins remain to explore. |
-| 5 | AI evaluation, testing and observability | In progress | Added regression tests for the question flow. The current experiment checks a live model's tool choice and answers on three preset questions. Broader observability remains open. |
+| 5 | AI evaluation, testing and observability | In progress | Question regression coverage and three preset evaluation cases. Backend usage collection adds per-call token counts and elapsed time for F04. Review pending. |
 | 6 | Security, privacy and governance | Not started | |
 | 7 | Tools and function calling | Completed | Verified and reviewed the single read-only PostgreSQL function, approved fictional dataset, result limit, and React indicator. |
 | 8 | AI interaction and model capabilities | Explored | Sent a synthetic question and reviewed the returned text in the React page. |
@@ -71,6 +71,8 @@ Status definitions: **Not started** = no experiment; **In progress** = current e
 | 15 | AI agents and multi-agent architecture | In progress | Temporary detour using the savings lookup to learn how an agent adapts to tool results. The baseline proposal was reviewed. Gmail draft creation and live calendar booking await Google account setup and live review. |
 
 ## Experiment log
+
+- **Token usage and context window - In progress (17 December 2026).** Step 1 adds backend collection for direct and tool-assisted questions. Review pending. This supports F04 speed and performance comparisons. The React panel, pricing, caching experiment, context visualisation, full context versus RAG, Lost in the Middle and remaining page integrations are Not started.
 
 - **Database round trip — Explored.** The first React page displayed a seeded PostgreSQL record. The temporary detour into HTTP APIs let the browser read the same data through FastAPI.
 - **One question, one answer — Completed (20 November 2026).** The user saw a response in FastAPI's interactive docs, then confirmed the React page worked after correcting its API port and starting the backend. The walkthrough covered how a question reaches the model and how the answer returns to the page. This temporary detour combined API integration with model interaction so the user could inspect a real response. Future experiments follow the priority baseline.
